@@ -9,6 +9,8 @@ import "pantallas/inventario.dart";
 import "pantallas/solicitud_traslado_screen.dart";
 import "screens/login_screen.dart";
 
+import "screens/formulario_retiro.dart";
+
 final repoUsuario = RepositorioUsuario();
 final repoBolsa = RepositorioBolsa();
 final repoTraslado = RepositorioTraslado();
@@ -19,6 +21,7 @@ const _sedesBase = [
   "Sede Sur",
   "Concepcion",
 ];
+
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,6 +63,14 @@ Route<void> generarRuta(RouteSettings settings) {
       builder: (_) => InventarioPage(repo: repoBolsa),
     );
   }
+
+  if (settings.name == "/retiro" && (logueado || kDebugMode)) {
+    return MaterialPageRoute(
+      settings: settings,
+      builder: (_) => FormularioRetiroPage(repo: repoBolsa),
+    );
+  }
+
   if (settings.name == "/traslados" && (logueado || kDebugMode)) {
     return MaterialPageRoute(
       settings: settings,
