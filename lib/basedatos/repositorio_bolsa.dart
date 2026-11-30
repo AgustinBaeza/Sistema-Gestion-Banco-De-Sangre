@@ -3,6 +3,7 @@ import "../modelos/bolsa_sangre.dart";
 import "../modelos/stock_sede.dart";
 import "../modelos/ordenamiento_vencimiento.dart";
 import "conexion.dart";
+
 class RepositorioBolsa {
   static const _sqliteConstraintUnique = 2067;
 
@@ -38,6 +39,13 @@ class RepositorioBolsa {
 
     // Migracion: las bases creadas antes de la sede no tienen la columna, idealmente eliminar la migracion cuando ya no haya bases de datos antiguas
     final columnas = _db.select("PRAGMA table_info(bolsas_sangre)");
+
+    if (!columnas.any((c) => c["name"] == "sede")) {
+      _db.execute(
+        "ALTER TABLE bolsas_sangre "
+        "ADD COLUMN sede TEXT NOT NULL DEFAULT 'Desconocida'",
+      );
+    }
 
     if (!columnas.any((c) => c["name"] == "estado")) {
       _db.execute(
@@ -168,19 +176,16 @@ class RepositorioBolsa {
       "SELECT sede, tipo_sanguineo, "
       "CAST(COUNT(id) AS INTEGER) AS cantidad "
       "FROM bolsas_sangre "
-
       "WHERE fecha_vencimiento > ?1 "
       "AND estado = 'DISPONIBLE' "
       "AND (?2 IS NULL OR sede = ?2) "
       "AND (?3 IS NULL OR tipo_sanguineo = ?3) "
-  
       "GROUP BY sede, tipo_sanguineo "
       "ORDER BY sede, tipo_sanguineo",
       [fechaIso(fechaHoy()), sede, tipo?.name],
     );
     return filas.map((f) => StockSede.fromMap(f)).toList();
   }
-
 
   Future<void> retirarUnidad({
     required String codigo,
@@ -222,8 +227,7 @@ class RepositorioBolsa {
       filas.first['fecha_vencimiento'] as String,
     );
 
-    if (!vencimiento.isAfter(fechaHoy()) &&
-        motivoLimpio != 'Vencimiento') {
+    if (!vencimiento.isAfter(fechaHoy()) && motivoLimpio != 'Vencimiento') {
       throw StateError(
         'La unidad está vencida. Debe retirarse por vencimiento.',
       );
@@ -274,8 +278,7 @@ class RepositorioBolsa {
       [sede, tipo?.name],
     );
 
-    final bolsas =
-        filas.map((f) => BolsaSangre.fromMap(f)).toList();
+    final bolsas = filas.map((f) => BolsaSangre.fromMap(f)).toList();
 
     return ordenarUnidadesPorVencimiento(
       bolsas,
@@ -285,4 +288,3 @@ class RepositorioBolsa {
     );
   }
 }
-

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import '../modelos/estado_unidad.dart';
 import '../basedatos/repositorio_bolsa.dart';
 import '../modelos/bolsa_sangre.dart';
 
@@ -64,6 +64,14 @@ class _FormularioRetiroPageState extends State<FormularioRetiroPage> {
     if (encontrada == null) {
       setState(() {
         _error = 'No existe una unidad con ese código.';
+      });
+      return;
+    }
+
+    if (encontrada.estado != EstadoUnidad.disponible) {
+      setState(() {
+        _error = 'La unidad ya no está disponible para retiro';
+        _bolsaEncontrada = null;
       });
       return;
     }
